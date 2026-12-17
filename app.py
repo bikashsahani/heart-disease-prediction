@@ -78,7 +78,9 @@ if st.button("Predict"):
         "Smoking_Never": smoking_never,
         "Alcohol Intake_Heavy": alcohol_intake_heavy,
         "Alcohol Intake_Moderate": alcohol_intake_moderate,
-        "Alcohol Intake_Never": alcohol_intake_never,
+        # "None" in the raw CSV was read as NaN during training, so the model's
+        # column for "never drinks" is named "Alcohol Intake_nan"
+        "Alcohol Intake_nan": alcohol_intake_never,
         "Family History_No": family_history_no,
         "Family History_Yes": family_history_yes,
         "Diabetes_No": diabetes_no,
@@ -93,8 +95,8 @@ if st.button("Predict"):
 
     # Build the row in the EXACT column order the model was trained on
     input_row = [input_dict[col] for col in selected_features]
-    input_data = np.array([input_row], dtype=float)
 
+    input_data = np.array([input_row], dtype=float)
     input_scaled = scaler.transform(input_data)
     prediction = model.predict(input_scaled)[0]
     probability = model.predict_proba(input_scaled)[0][1]
@@ -106,5 +108,3 @@ if st.button("Predict"):
     else:
         st.success(f"✅ The model predicts this person **does not have** heart disease. "
                     f"(Predicted probability of disease: {probability:.1%})")
-
-
